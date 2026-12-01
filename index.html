@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e2235" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مختبر الأحياء" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>المختبر الافتراضي | تجربة الكبد المغسول - 2 ثانوي علوم تجريبية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #edf4f9;
+      --bg-panel: #ffffff;
+      --bg-soft: #f4f9fd;
+      --bg-dark-lab: #0e2235;
+      --blue-deep: #0b4f7c;
+      --blue-main: #1572b6;
+      --blue-light: #38bdf8;
+      --blue-pale: #e6f2fb;
+      --liver-dark: #5e1318;
+      --liver-main: #8f2229;
+      --liver-light: #b83941;
+      --amber-glucose: #d97706;
+      --teal-accent: #0d856b;
+      --text-main: #102638;
+      --text-muted: #4b647a;
+      --border: #cfe0ee;
+      --shadow-sm: 0 2px 10px rgba(11, 79, 124, 0.08);
+      --shadow-md: 0 12px 32px rgba(11, 79, 124, 0.14);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Cairo', 'Tahoma', 'Arial', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .lab-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(14, 34, 53, 0.06);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .lab-brand { display: flex; align-items: center; gap: 0.75rem; }
+    .lab-logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue-main));
+      display: grid; place-items: center; flex-shrink: 0; color: #ffffff;
+    }
+    .lab-brand-text h1 { font-size: 1.05rem; font-weight: 800; color: var(--blue-deep); line-height: 1.25; }
+    .lab-brand-text span { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.45rem 0.85rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg-soft);
+      color: var(--blue-deep); font-family: inherit; font-size: 0.84rem;
+      font-weight: 700; cursor: pointer; text-decoration: none; transition: var(--transition);
+    }
+    .icon-btn:hover { background: var(--blue-pale); border-color: var(--blue-main); }
+    .icon-btn.muted { color: var(--text-muted); background: #f8fafc; }
+    .icon-btn.primary-outline { background: var(--blue-deep); color: #ffffff; border-color: var(--blue-deep); }
+    .icon-btn.primary-outline:hover { background: var(--blue-main); }
+
+    .workspace-container { max-width: 1440px; margin: 0 auto; padding: 1rem 1.25rem 2.5rem; }
+
+    .stages-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-pill {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.7rem 0.5rem; font-size: 0.84rem; font-weight: 700;
+      color: var(--text-muted); border-left: 1px solid var(--border);
+      background: #ffffff; cursor: pointer; border-top: none; border-right: none;
+      border-bottom: 3px solid transparent; font-family: inherit; transition: var(--transition);
+    }
+    .stage-pill:last-child { border-left: none; }
+    .stage-pill:hover { background: var(--bg-soft); }
+    .stage-pill.active { background: var(--blue-pale); color: var(--blue-deep); border-bottom-color: var(--blue-main); }
+    .stage-pill.completed { color: var(--teal-accent); }
+    .stage-badge {
+      width: 22px; height: 22px; border-radius: 50%; background: #dce8f2;
+      color: var(--text-main); font-size: 0.76rem; display: inline-grid; place-items: center; flex-shrink: 0;
+    }
+    .stage-pill.active .stage-badge { background: var(--blue-main); color: #ffffff; }
+    .stage-pill.completed .stage-badge { background: var(--teal-accent); color: #ffffff; }
+
+    .lab-main-grid { display: grid; grid-template-columns: 1fr 375px; gap: 1.15rem; align-items: stretch; }
+
+    .lab-viewport-card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .viewport-hud-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1.15rem; background: #f8fbfe;
+      border-bottom: 1px solid var(--border); gap: 0.75rem; flex-wrap: wrap;
+    }
+    .hud-status-group { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .hud-chip {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700; color: var(--blue-deep);
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-accent); animation: pulseLive 1.8s infinite; }
+    @keyframes pulseLive { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.35); } }
+    .digital-clock {
+      font-variant-numeric: tabular-nums; background: var(--bg-dark-lab);
+      color: #7dd3fc; padding: 0.32rem 0.85rem; border-radius: 8px;
+      font-size: 0.86rem; font-weight: 800; display: inline-flex;
+      align-items: center; gap: 0.45rem; border: 1px solid #1e3a5f;
+    }
+
+    .stage-canvas-wrap {
+      position: relative; width: 100%; aspect-ratio: 1000 / 560;
+      background: linear-gradient(180deg, #e7f1f8 0%, #f5fafe 72%, #d5e3ef 72%, #c3d5e5 100%);
+      overflow: hidden; user-select: none;
+    }
+    .stage-canvas-wrap svg.lab-svg, .stage-canvas-wrap canvas.particle-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    .stage-canvas-wrap canvas.particle-canvas { pointer-events: none; }
+
+    .water-dash {
+      stroke-dasharray: 9 9;
+      animation: dashFlow 0.45s linear infinite;
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 18; }
+      to { stroke-dashoffset: 0; }
+    }
+    .flame-anim {
+      transform-origin: center bottom;
+      animation: flameFlicker 0.25s ease-in-out infinite;
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.12) scaleX(0.92); }
+    }
+
+    .viewport-hud-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.7rem 1.15rem; background: #f8fbfe;
+      border-top: 1px solid var(--border); gap: 0.75rem; flex-wrap: wrap;
+    }
+    .hud-controls-row { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .hud-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.42rem 0.8rem; border-radius: 8px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--text-main); font-family: inherit;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: var(--transition);
+    }
+    .hud-btn:hover { background: var(--blue-pale); border-color: var(--blue-main); color: var(--blue-deep); }
+    .hud-btn.active { background: var(--blue-deep); color: #ffffff; border-color: var(--blue-deep); }
+
+    .legend-row { display: flex; align-items: center; gap: 1rem; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .side-panel { display: flex; flex-direction: column; gap: 1rem; }
+    .panel-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem; box-shadow: var(--shadow-sm); }
+    .panel-title { font-size: 0.96rem; font-weight: 800; color: var(--blue-deep); margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.5rem; }
+
+    /* Tissue Switcher */
+    .tissue-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem;
+      background: #e6f2fb; padding: 0.35rem; border-radius: 10px; margin-bottom: 0.85rem;
+    }
+    .tissue-btn {
+      border: none; padding: 0.45rem; border-radius: 7px; font-family: inherit;
+      font-size: 0.82rem; font-weight: 800; cursor: pointer; background: transparent;
+      color: var(--text-muted); transition: var(--transition);
+    }
+    .tissue-btn.active { background: #ffffff; color: var(--blue-deep); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .tissue-btn.muscle.active { color: #9f1239; }
+
+    .stage-instruction {
+      background: var(--blue-pale); border-right: 4px solid var(--blue-main);
+      padding: 0.75rem 0.9rem; border-radius: var(--radius-sm);
+      font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.9rem;
+    }
+
+    .btn-action {
+      width: 100%; padding: 0.75rem 1rem; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; transition: var(--transition);
+    }
+    .btn-primary-lab { background: linear-gradient(135deg, var(--blue-deep), var(--blue-main)); color: #ffffff; box-shadow: 0 6px 16px rgba(11, 79, 124, 0.22); }
+    .btn-primary-lab:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11, 79, 124, 0.3); }
+    .btn-primary-lab:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary-lab { background: var(--bg-soft); color: var(--blue-deep); border: 1px solid var(--border); }
+    .btn-secondary-lab:hover:not(:disabled) { background: var(--blue-pale); border-color: var(--blue-main); }
+    .btn-secondary-lab:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .action-grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.55rem;
+    }
+
+    .obs-card {
+      padding: 0.85rem; border-radius: var(--radius-md);
+      border: 1px solid var(--border); background: #f8fbfe;
+      font-size: 0.86rem; transition: var(--transition);
+    }
+    .obs-card.positive { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .obs-card.negative { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+    .obs-card.info { background: #ecfdf5; border-color: #86efac; color: #065f46; }
+    .obs-title { font-weight: 800; margin-bottom: 0.25rem; font-size: 0.9rem; }
+
+    .main-log-list {
+      list-style: none; max-height: 145px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .main-log-list li {
+      font-size: 0.8rem; padding: 0.45rem 0.65rem;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text-main);
+    }
+
+    /* Molecular & Quiz Sections */
+    .edu-section {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 1.5rem; margin-top: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .edu-section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; margin-bottom: 1.1rem; flex-wrap: wrap;
+    }
+    .edu-section-head h2 { font-size: 1.2rem; font-weight: 800; color: var(--blue-deep); }
+    .edu-tag {
+      background: var(--blue-pale); color: var(--blue-deep);
+      padding: 0.25rem 0.75rem; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .mol-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .mol-card {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 1rem;
+    }
+    .mol-card h3 { font-size: 0.96rem; color: var(--blue-deep); margin-bottom: 0.45rem; }
+    .mol-card p { font-size: 0.87rem; color: var(--text-muted); }
+
+    .reaction-box {
+      margin-top: 1rem; padding: 0.95rem 1.2rem; border-radius: var(--radius-md);
+      background: var(--bg-dark-lab); color: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.75rem; flex-wrap: wrap; font-weight: 700; font-size: 0.9rem;
+    }
+    .rxn-pill {
+      padding: 0.3rem 0.8rem; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    .quiz-grid { display: grid; gap: 1rem; }
+    .quiz-box {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 1rem;
+    }
+    .quiz-q { font-weight: 800; font-size: 0.94rem; margin-bottom: 0.65rem; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.55rem; }
+    .quiz-opt {
+      padding: 0.6rem 0.85rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff;
+      font-family: inherit; font-size: 0.85rem; font-weight: 700;
+      color: var(--text-main); cursor: pointer; text-align: right; transition: var(--transition);
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--blue-main); background: var(--blue-pale); }
+    .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .quiz-msg { margin-top: 0.55rem; font-size: 0.84rem; font-weight: 700; display: none; }
+    .quiz-footer {
+      margin-top: 1rem; padding: 0.85rem 1rem; border-radius: var(--radius-md);
+      background: var(--blue-pale); display: flex; align-items: center;
+      justify-content: space-between; font-weight: 800; color: var(--blue-deep); flex-wrap: wrap; gap: 0.6rem;
+    }
+
+    @media (max-width: 1080px) {
+      .lab-main-grid { grid-template-columns: 1fr; }
+      .mol-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 780px) {
+      .stages-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stages-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="lab-topbar">
+    <div class="topbar-inner">
+      <div class="lab-brand">
+        <div class="lab-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 3h6"/>
+            <path d="M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3"/>
+            <path d="M8.5 14h7"/>
+          </svg>
+        </div>
+        <div class="lab-brand-text">
+          <h1>المختبر الافتراضي | تجربة الكبد المغسول</h1>
+          <span>السنة الثانية ثانوي — علوم تجريبية (كلود برنار)</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span id="soundLabel">الصوت: مفعل</span>
+        </button>
+        <a href="#vl-analysis" class="icon-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 3v18h18"/>
+            <path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+          </svg>
+          تحليل النتائج
+        </a>
+        <a href="#molecularSection" class="icon-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3"/>
+            <circle cx="19" cy="5" r="2"/>
+            <circle cx="5" cy="19" r="2"/>
+            <line x1="14.2" y1="9.8" x2="17.5" y2="6.5"/>
+            <line x1="9.8" y1="14.2" x2="6.5" y2="17.5"/>
+          </svg>
+          التفسير الجزيئي
+        </a>
+        <a href="#quizSection" class="icon-btn primary-outline">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          التقويم الذاتي
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace-container">
+
+    <!-- 5-Stage Stepper -->
+    <nav class="stages-bar" aria-label="مراحل التجربة">
+      <button class="stage-pill active" id="pill-1" onclick="goToStage(1)">
+        <span class="stage-badge">1</span>
+        <span>استئصال وغسل النسيج</span>
+      </button>
+      <button class="stage-pill" id="pill-2" onclick="goToStage(2)">
+        <span class="stage-badge">2</span>
+        <span>التأكد من خلو السائل</span>
+      </button>
+      <button class="stage-pill" id="pill-3" onclick="goToStage(3)">
+        <span class="stage-badge">3</span>
+        <span>حفظ النسيج (24 ساعة)</span>
+      </button>
+      <button class="stage-pill" id="pill-4" onclick="goToStage(4)">
+        <span class="stage-badge">4</span>
+        <span>إعادة الغسل (الرشاحة 2)</span>
+      </button>
+      <button class="stage-pill" id="pill-5" onclick="goToStage(5)">
+        <span class="stage-badge">5</span>
+        <span>الكشف بمحلول فهلنغ</span>
+      </button>
+    </nav>
+
+    <!-- Main Split Grid -->
+    <div class="lab-main-grid">
+
+      <!-- Left: Interactive Lab Stage -->
+      <section class="lab-viewport-card">
+        <div class="viewport-hud-top">
+          <div class="hud-status-group">
+            <div class="hud-chip">
+              <span class="live-dot"></span>
+              <span id="hudStageTitle">المرحلة 1: غسل الكبد الطازج بالماء</span>
+            </div>
+            <div class="hud-chip" id="hudTempChip">درجة الحرارة: 37°C</div>
+          </div>
+
+          <div class="digital-clock" title="الزمن التجريبي المنقضي">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span id="clockDisplay">00:00 سا</span>
+          </div>
+        </div>
+
+        <!-- SVG & Canvas Lab Bench -->
+        <div class="stage-canvas-wrap" id="stageWrap">
+          <svg class="lab-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="liverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a82830" />
+                <stop offset="50%" stop-color="#851b22" />
+                <stop offset="100%" stop-color="#580e13" />
+              </linearGradient>
+              <linearGradient id="muscleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e11d48" />
+                <stop offset="50%" stop-color="#be123c" />
+                <stop offset="100%" stop-color="#881337" />
+              </linearGradient>
+              <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.55)" />
+                <stop offset="25%" stop-color="rgba(255,255,255,0.12)" />
+                <stop offset="85%" stop-color="rgba(255,255,255,0.08)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0.45)" />
+              </linearGradient>
+              <linearGradient id="waterStreamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.7" />
+              </linearGradient>
+              <linearGradient id="flameGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="55%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#fef08a"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Lab Wall Grid & Bench -->
+            <g opacity="0.25" stroke="#94b8d4" stroke-width="1">
+              <line x1="0" y1="100" x2="1000" y2="100"/>
+              <line x1="0" y1="200" x2="1000" y2="200"/>
+              <line x1="0" y1="300" x2="1000" y2="300"/>
+              <line x1="200" y1="0" x2="200" y2="403"/>
+              <line x1="400" y1="0" x2="400" y2="403"/>
+              <line x1="600" y1="0" x2="600" y2="403"/>
+              <line x1="800" y1="0" x2="800" y2="403"/>
+            </g>
+            <!-- Bench top edge -->
+            <rect x="0" y="403" width="1000" height="14" fill="#9fb8ce"/>
+            <rect x="0" y="417" width="1000" height="143" fill="#c3d5e5"/>
+
+            <!-- Metallic Stand -->
+            <g id="labStand">
+              <rect x="130" y="435" width="190" height="16" rx="4" fill="#334155"/>
+              <rect x="165" y="75" width="14" height="360" rx="3" fill="#475569"/>
+              <rect x="179" y="210" width="95" height="10" fill="#64748b"/>
+              <circle cx="172" cy="215" r="9" fill="#1e293b"/>
+              <rect x="179" y="102" width="130" height="10" fill="#64748b"/>
+              <circle cx="172" cy="107" r="9" fill="#1e293b"/>
+            </g>
+
+            <!-- Water Supply Pipe & Valve -->
+            <g id="waterSourceGroup">
+              <path d="M 300 60 L 300 115" stroke="#0284c7" stroke-width="16" stroke-linecap="round"/>
+              <rect x="286" y="75" width="28" height="14" rx="3" fill="#0f172a"/>
+              <rect id="valveHandle" x="276" y="79" width="48" height="6" rx="2" fill="#ef4444" style="transform-origin: 300px 82px; transition: transform 0.3s;"/>
+              <g id="topWaterStream" opacity="0" style="transition: opacity 0.3s;">
+                <line x1="300" y1="118" x2="300" y2="195" stroke="url(#waterStreamGrad)" stroke-width="12" stroke-linecap="round"/>
+                <line x1="300" y1="118" x2="300" y2="195" stroke="#e0f2fe" stroke-width="4" class="water-dash"/>
+              </g>
+            </g>
+
+            <!-- Funnel & Tissue Organ -->
+            <g id="funnelLiverGroup" style="transition: transform 0.6s ease;">
+              <polygon points="225,180 375,180 316,265 316,305 284,305 284,265" fill="url(#glassGrad)" stroke="#64748b" stroke-width="2.5"/>
+              <line x1="255" y1="225" x2="345" y2="225" stroke="#475569" stroke-width="3" stroke-dasharray="5 3"/>
+
+              <g id="liverOrgan">
+                <path id="tissueShape" d="M 248 205 C 242 182, 295 175, 315 188 C 338 176, 362 192, 352 212 C 344 224, 295 224, 255 220 Z" fill="url(#liverGrad)" stroke="#450a0a" stroke-width="2"/>
+                <path id="veinPaths" d="M 294 176 L 294 192 M 306 176 L 306 192" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                <text id="tissueLabel" x="300" y="206" text-anchor="middle" fill="#ffe4e6" font-size="12" font-weight="700">قطعة كبد</text>
+              </g>
+
+              <g id="bottomFiltrateStream" opacity="0" style="transition: opacity 0.3s;">
+                <line x1="300" y1="307" x2="300" y2="425" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+                <line x1="300" y1="307" x2="300" y2="425" stroke="#ffffff" stroke-width="2.5" class="water-dash"/>
+              </g>
+            </g>
+
+            <!-- Incubation Bell Jar -->
+            <g id="incubationCover" opacity="0" style="transition: opacity 0.5s;">
+              <path d="M 222 230 L 222 155 A 78 55 0 0 1 378 155 L 378 230 Z" fill="rgba(186, 230, 253, 0.28)" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4"/>
+              <rect x="242" y="122" width="116" height="24" rx="12" fill="#0b4f7c"/>
+              <text x="300" y="138" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">حفظ في وسط دافئ 37°C</text>
+            </g>
+
+            <!-- Collection Beaker -->
+            <g id="collectionBeaker">
+              <rect id="beakerLiquid" x="244" y="445" width="112" height="0" rx="4" fill="#7dd3fc" opacity="0.75" style="transition: all 0.4s;"/>
+              <path d="M 240 340 L 240 442 A 10 10 0 0 0 250 452 L 350 452 A 10 10 0 0 0 360 442 L 360 340" fill="url(#glassGrad)" stroke="#475569" stroke-width="2.5"/>
+              <line x1="242" y1="370" x2="256" y2="370" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="242" y1="395" x2="262" y2="395" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="242" y1="420" x2="256" y2="420" stroke="#64748b" stroke-width="1.5"/>
+              <text id="beakerLabel" x="300" y="476" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="800">بيشر الرشاحة (1)</text>
+            </g>
+
+            <!-- Fehling's Reagent Bottle -->
+            <g id="fehlingBottle" transform="translate(880, 325)">
+              <rect x="0" y="25" width="64" height="90" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+              <rect x="18" y="8" width="28" height="20" rx="3" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2"/>
+              <rect x="6" y="48" width="52" height="44" rx="4" fill="#ffffff" opacity="0.94"/>
+              <text x="32" y="67" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">محلول</text>
+              <text x="32" y="83" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">فهلنغ</text>
+            </g>
+
+            <!-- Fehling's Test Station -->
+            <g id="fehlingStation">
+              <!-- Test Tube Rack -->
+              <rect x="560" y="438" width="290" height="14" rx="4" fill="#78350f"/>
+              <rect x="575" y="325" width="10" height="113" fill="#92400e"/>
+              <rect x="825" y="325" width="10" height="113" fill="#92400e"/>
+              <rect x="565" y="325" width="280" height="10" rx="3" fill="#b45309"/>
+
+              <!-- Tube 1: Filtrate 1 -->
+              <g id="tube1Group">
+                <path id="tube1Liquid" d="M 632 390 L 674 390 L 674 390 A 21 21 0 0 1 632 390 Z" fill="#bae6fd" opacity="0" style="transition: all 0.5s;"/>
+                <path d="M 630 225 L 630 390 A 23 23 0 0 0 676 390 L 676 225" fill="url(#glassGrad)" stroke="#475569" stroke-width="2.4"/>
+                <ellipse cx="653" cy="225" rx="23" ry="5" fill="none" stroke="#475569" stroke-width="2.4"/>
+                <text x="653" y="476" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="800">الأنبوب (1)</text>
+                <text x="653" y="494" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">الرشاحة (1)</text>
+                <g id="tube1Badge" opacity="0" style="transition: opacity 0.4s;">
+                  <rect x="593" y="172" width="120" height="32" rx="8" fill="#1d4ed8"/>
+                  <text x="653" y="192" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">أزرق: لا يوجد غلوكوز</text>
+                </g>
+              </g>
+
+              <!-- Tube 2: Filtrate 2 -->
+              <g id="tube2Group">
+                <path id="tube2Liquid" d="M 744 390 L 786 390 L 786 390 A 21 21 0 0 1 744 390 Z" fill="#bae6fd" opacity="0" style="transition: all 0.6s;"/>
+                <path id="tube2Precipitate" d="M 745 390 A 20 20 0 0 0 785 390 Z" fill="#991b1b" opacity="0" style="transition: opacity 0.7s;"/>
+                <path d="M 742 225 L 742 390 A 23 23 0 0 0 788 390 L 788 225" fill="url(#glassGrad)" stroke="#475569" stroke-width="2.4"/>
+                <ellipse cx="765" cy="225" rx="23" ry="5" fill="none" stroke="#475569" stroke-width="2.4"/>
+                <text x="765" y="476" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="800">الأنبوب (2)</text>
+                <text x="765" y="494" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">الرشاحة (2)</text>
+                <g id="tube2Badge" opacity="0" style="transition: opacity 0.4s;">
+                  <rect id="tube2BadgeRect" x="698" y="172" width="134" height="32" rx="8" fill="#b91c1c"/>
+                  <text id="tube2BadgeText" x="765" y="192" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">راسب أحمر آجوري (+)</text>
+                </g>
+              </g>
+
+              <!-- Movable Bunsen Burner -->
+              <g id="bunsenBurner" transform="translate(653, 452)" opacity="0" style="transition: all 0.45s ease;">
+                <rect x="-24" y="42" width="48" height="10" rx="3" fill="#334155"/>
+                <rect x="-7" y="8" width="14" height="34" rx="2" fill="#64748b"/>
+                <g id="burnerFlame" class="flame-anim" opacity="0">
+                  <path d="M 0 8 C -12 -6, -9 -24, 0 -36 C 9 -24, 12 -6, 0 8 Z" fill="url(#flameGrad)"/>
+                  <path d="M 0 8 C -5 -2, -4 -14, 0 -20 C 4 -14, 5 -2, 0 8 Z" fill="#60a5fa"/>
+                </g>
+              </g>
+
+              <!-- Dropper stream -->
+              <g id="dropperAnim" opacity="0" style="transition: opacity 0.3s;">
+                <line id="dropperLine" x1="653" y1="150" x2="653" y2="215" stroke="#2563eb" stroke-width="5" class="water-dash"/>
+              </g>
+            </g>
+          </svg>
+
+          <!-- Particle Overlay Canvas -->
+          <canvas class="particle-canvas" id="particleCanvas" width="1000" height="560"></canvas>
+        </div>
+
+        <!-- Bottom HUD -->
+        <div class="viewport-hud-bottom">
+          <div class="hud-controls-row">
+            <button class="hud-btn active" id="toggleParticlesBtn" type="button" onclick="toggleParticles()">
+              ✨ عرض الجزيئات: مفعل
+            </button>
+            <button class="hud-btn" type="button" onclick="resetExperiment()">
+              ↻ تصفير المنصة
+            </button>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span> ماء مقطر</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#2563eb"></span> محلول فهلنغ</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#d97706"></span> جزيئات غلوكوز</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#b91c1c"></span> راسب أحمر آجوري</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Side Control Panel -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="panel-title">🧪 لوحة التحكم التجريبي</div>
+
+          <!-- Tissue Switcher -->
+          <div class="tissue-switch" role="group" aria-label="اختيار النسيج">
+            <button class="tissue-btn active" id="tissueLiverBtn" type="button" onclick="switchTissue('liver')">
+              الكبد (شاهد رئيسي)
+            </button>
+            <button class="tissue-btn muscle" id="tissueMuscleBtn" type="button" onclick="switchTissue('muscle')">
+              العضلة (للمقارنة)
+            </button>
+          </div>
+
+          <div class="stage-instruction" id="stageInstruction">
+            <strong>المرحلة 1:</strong> نضع قطعة كبد طازجة في القمع ونغسلها بالماء المقطر لطرد الدم والغلوكوز الحر.
+          </div>
+
+          <button class="btn-action btn-primary-lab" id="mainActionBtn" type="button" onclick="executeCurrentStage()">
+            ▶ فتح حنفية الماء وغسل الكبد
+          </button>
+
+          <div class="action-grid-2">
+            <button class="btn-action btn-secondary-lab" id="nextStageBtn" type="button" onclick="nextStage()" disabled>
+              المرحلة التالية ←
+            </button>
+            <button class="btn-action btn-secondary-lab" id="resetBtn" type="button" onclick="resetExperiment()">
+              ↻ إعادة
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">📋 الملاحظة والنتيجة</div>
+          <div class="obs-card" id="obsBox">
+            <div class="obs-title" id="obsTitle">بانتظار تنفيذ المرحلة</div>
+            <div id="obsText">اضغط على زر التنفيذ لبدء المرحلة الحالية ومتابعة النتائج.</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">📝 سجل التجربة</div>
+          <ul class="main-log-list" id="mainLabLog">
+            <li>تم تحضير منصة التجربة وقطعة الكبد الطازجة.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===== VIRTUAL LAB ANALYSIS MODULE ===== -->
+    <section id="vl-analysis" dir="rtl">
+      <style>
+      #vl-analysis{
+        --vl-blue:#12639b;
+        --vl-dark:#102b40;
+        --vl-bg:#f4f8fc;
+        --vl-border:#d7e5f1;
+        font-family:'Cairo',Tahoma,Arial,sans-serif;
+        margin:24px 0;
+        color:#102638;
+      }
+      #vl-analysis *{box-sizing:border-box}
+      #vl-analysis .vl-wrap{
+        background:#fff;border:1px solid var(--vl-border);
+        border-radius:20px;overflow:hidden;
+        box-shadow:0 10px 30px rgba(12,60,95,.09);
+      }
+      #vl-analysis .vl-header{
+        padding:22px;background:linear-gradient(135deg,#0e2235,#12639b);
+        color:white;
+      }
+      #vl-analysis .vl-header h2{font-size:1.25rem;margin:0 0 5px}
+      #vl-analysis .vl-header p{opacity:.85;font-size:.9rem;margin:0}
+      #vl-analysis .vl-body{padding:20px}
+      #vl-analysis .vl-grid{
+        display:grid;grid-template-columns:1fr 1fr;gap:14px;
+      }
+      #vl-analysis .vl-card{
+        background:var(--vl-bg);border:1px solid var(--vl-border);
+        border-radius:15px;padding:15px;
+      }
+      #vl-analysis .vl-card h3{
+        font-size:1rem;margin:0 0 10px;color:var(--vl-dark);
+      }
+      #vl-analysis .vl-select{
+        display:flex;gap:8px;margin-bottom:15px;
+      }
+      #vl-analysis .vl-btn{
+        border:1px solid var(--vl-border);border-radius:10px;
+        padding:10px 14px;background:white;color:var(--vl-dark);
+        font-family:inherit;font-size:.88rem;font-weight:700;
+        cursor:pointer;transition:.2s;
+      }
+      #vl-analysis .vl-btn:hover{
+        border-color:var(--vl-blue);transform:translateY(-1px);
+      }
+      #vl-analysis .vl-btn.active{
+        background:var(--vl-blue);color:white;border-color:var(--vl-blue);
+      }
+      #vl-analysis .vl-btn:disabled{opacity:.45;cursor:not-allowed}
+      #vl-analysis .vl-btn.main{
+        background:linear-gradient(135deg,#0e4d79,#1678b5);
+        color:white;border:0;width:100%;padding:13px;
+      }
+      #vl-analysis .vl-btn.reset{
+        background:#fff;border-color:#b8cbdc;width:100%;
+      }
+      #vl-analysis .vl-status{
+        padding:12px;background:white;border:1px solid var(--vl-border);
+        border-radius:10px;min-height:75px;line-height:1.8;
+        font-size:.9rem;margin-bottom:12px;
+      }
+      #vl-analysis .vl-progress{
+        height:8px;background:#dce8f2;border-radius:99px;
+        overflow:hidden;margin:12px 0 16px;
+      }
+      #vl-analysis .vl-progress-bar{
+        width:0;height:100%;background:linear-gradient(90deg,#1477b5,#38bdf8);
+        transition:width .5s ease;border-radius:99px;
+      }
+      #vl-analysis .vl-chart{
+        display:flex;align-items:flex-end;justify-content:space-around;
+        gap:15px;height:190px;padding:15px 10px 8px;
+        background:white;border:1px solid var(--vl-border);
+        border-radius:12px;position:relative;
+      }
+      #vl-analysis .vl-column{
+        flex:1;max-width:110px;height:100%;
+        display:flex;flex-direction:column;justify-content:flex-end;
+        align-items:center;gap:7px;
+      }
+      #vl-analysis .vl-bar-track{
+        width:100%;height:135px;background:#edf3f8;
+        display:flex;align-items:flex-end;overflow:hidden;
+        border-radius:8px 8px 4px 4px;
+      }
+      #vl-analysis .vl-bar{
+        height:0;width:100%;border-radius:8px 8px 0 0;
+        transition:height .7s cubic-bezier(.2,.8,.2,1);
+      }
+      #vl-analysis .vl-bar.liver{
+        background:linear-gradient(180deg,#f87171,#991b1b);
+      }
+      #vl-analysis .vl-bar.muscle{
+        background:linear-gradient(180deg,#60a5fa,#1d4ed8);
+      }
+      #vl-analysis .vl-label{
+        font-size:.82rem;font-weight:800;text-align:center;
+      }
+      #vl-analysis .vl-reading{
+        font-size:.75rem;color:#526b80;font-weight:700;
+      }
+      #vl-analysis .vl-legend{
+        display:flex;justify-content:center;gap:18px;
+        flex-wrap:wrap;margin-top:12px;font-size:.8rem;
+      }
+      #vl-analysis .vl-legend-item{
+        display:flex;align-items:center;gap:6px;
+      }
+      #vl-analysis .vl-dot{
+        width:12px;height:12px;border-radius:4px;
+      }
+      #vl-analysis .vl-log{
+        max-height:220px;overflow:auto;padding:0;margin:0;
+        list-style:none;
+      }
+      #vl-analysis .vl-log li{
+        padding:10px 8px;border-bottom:1px solid var(--vl-border);
+        font-size:.83rem;line-height:1.7;
+      }
+      #vl-analysis .vl-log li:last-child{border-bottom:0}
+      #vl-analysis .vl-question{
+        padding:16px;background:#eaf4fc;border:1px solid #c6dff2;
+        border-radius:14px;margin-top:16px;
+      }
+      #vl-analysis .vl-question h3{margin:0 0 10px;font-size:1rem}
+      #vl-analysis .vl-answer{
+        display:block;width:100%;margin:8px 0;
+        text-align:right;border:1px solid #c9dce9;
+        background:white;border-radius:10px;padding:12px;
+        font-family:inherit;font-size:.88rem;cursor:pointer;
+        transition:.2s;
+      }
+      #vl-analysis .vl-answer:hover{border-color:#1477b5}
+      #vl-analysis .vl-answer.correct{
+        background:#e1f5ed;border-color:#13845f;color:#135b45;
+      }
+      #vl-analysis .vl-answer.wrong{
+        background:#fff0ed;border-color:#d66a58;color:#803b2c;
+      }
+      #vl-analysis .vl-feedback{
+        margin-top:10px;font-weight:700;line-height:1.8;
+        font-size:.9rem;
+      }
+      #vl-analysis .vl-conclusion{
+        display:none;background:#e8f7f0;border:1px solid #b8e2cf;
+        border-radius:12px;padding:14px;margin-top:14px;
+        line-height:1.9;font-size:.9rem;
+      }
+      #vl-analysis .vl-conclusion.show{display:block}
+      #vl-analysis .vl-muted{
+        color:#526b80;font-size:.8rem;line-height:1.8;
+      }
+      #vl-analysis .vl-controls{
+        display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;
+      }
+      @media(max-width:700px){
+        #vl-analysis .vl-grid{grid-template-columns:1fr}
+      }
+      @media(max-width:450px){
+        #vl-analysis .vl-body{padding:12px}
+        #vl-analysis .vl-header{padding:17px}
+        #vl-analysis .vl-controls{grid-template-columns:1fr}
+        #vl-analysis .vl-chart{height:170px}
+      }
+      </style>
+
+      <div class="vl-wrap">
+        <header class="vl-header">
+          <h2>🔬 محطة تحليل النتائج</h2>
+          <p>وحدة مقارنة النتائج ومتابعة مراحل التحليل العلمي</p>
+        </header>
+
+        <div class="vl-body">
+          <div class="vl-grid">
+            <div class="vl-card">
+              <h3>01 — اختيار النسيج</h3>
+              <div class="vl-select">
+                <button class="vl-btn active" data-tissue="liver" type="button">الكبد</button>
+                <button class="vl-btn" data-tissue="muscle" type="button">العضلة</button>
+              </div>
+              <div id="vl-tissue-info" class="vl-status">
+                الكبد: نسيج يساهم في تنظيم تركيز الغلوكوز في الدم.
+              </div>
+              <div class="vl-muted">
+                اختر النسيج المراد متابعة نتائجه في المحاكاة.
+              </div>
+            </div>
+
+            <div class="vl-card">
+              <h3>02 — حالة المحاكاة</h3>
+              <div id="vl-status" class="vl-status">
+                <strong>جاهز.</strong>
+                اختر النسيج ثم ابدأ المحاكاة لمتابعة النتائج.
+              </div>
+              <div class="vl-progress">
+                <div class="vl-progress-bar" id="vl-progress"></div>
+              </div>
+              <button class="vl-btn main" id="vl-start" type="button">▶ بدء التحليل الافتراضي</button>
+              <div class="vl-controls">
+                <button class="vl-btn reset" id="vl-reset" type="button">↻ إعادة</button>
+                <button class="vl-btn" id="vl-compare" type="button">⇄ مقارنة الأنسجة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="vl-card" style="margin-top:15px">
+            <h3>03 — تمثيل النتائج</h3>
+            <div class="vl-chart">
+              <div class="vl-column">
+                <div class="vl-bar-track">
+                  <div class="vl-bar liver" id="vl-bar-liver"></div>
+                </div>
+                <div class="vl-label">الكبد</div>
+                <div class="vl-reading" id="vl-read-liver">—</div>
+              </div>
+              <div class="vl-column">
+                <div class="vl-bar-track">
+                  <div class="vl-bar muscle" id="vl-bar-muscle"></div>
+                </div>
+                <div class="vl-label">العضلة</div>
+                <div class="vl-reading" id="vl-read-muscle">—</div>
+              </div>
+            </div>
+
+            <div class="vl-legend">
+              <div class="vl-legend-item">
+                <span class="vl-dot" style="background:#991b1b"></span>
+                <span>الكبد</span>
+              </div>
+              <div class="vl-legend-item">
+                <span class="vl-dot" style="background:#1d4ed8"></span>
+                <span>العضلة</span>
+              </div>
+            </div>
+
+            <p class="vl-muted" style="margin-top:12px">
+              <strong>تنبيه:</strong> القيم المعروضة تمثيل نوعي تعليمي وليست قياسات تجريبية حقيقية أو كمية.
+            </p>
+          </div>
+
+          <div class="vl-card" style="margin-top:15px">
+            <h3>04 — سجل التجربة الافتراضية</h3>
+            <ul class="vl-log" id="vl-log">
+              <li>لم تبدأ المحاكاة بعد.</li>
+            </ul>
+          </div>
+
+          <div class="vl-question" id="vl-question">
+            <h3>05 — تحدي الاستنتاج العلمي</h3>
+            <p style="font-size:.9rem;line-height:1.8">
+              ما التفسير العلمي لظهور الغلوكوز في الوسط المحيط بالكبد المغسول ضمن شروط هذه التجربة؟
+            </p>
+            <button class="vl-answer" data-answer="wrong" type="button">
+              الغلوكوز مصدره فقط بقايا الغلوكوز التي بقيت على سطح الكبد.
+            </button>
+            <button class="vl-answer" data-answer="correct" type="button">
+              يساهم الكبد في تحرير الغلوكوز انطلاقًا من مخزون الغليكوجين، وفق شروط التجربة.
+            </button>
+            <button class="vl-answer" data-answer="wrong" type="button">
+              الكبد لا يحتوي على مخزون من الغليكوجين.
+            </button>
+            <div id="vl-feedback" class="vl-feedback"></div>
+          </div>
+
+          <div class="vl-conclusion" id="vl-conclusion">
+            <strong>الاستنتاج العلمي:</strong>
+            الكبد قادر على تحرير الغلوكوز انطلاقًا من مخزون الغليكوجين، ويساهم بذلك في تنظيم غلوكوز الدم. أما العضلة فتستعمل مخزونها من الغليكوجين أساسًا لتلبية حاجاتها الطاقوية ولا تحرره إلى الدم بالطريقة نفسها.
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ===== END VIRTUAL LAB ANALYSIS MODULE ===== -->
+
+    <!-- Molecular Explanation Section -->
+    <section class="edu-section" id="molecularSection">
+      <div class="edu-section-head">
+        <h2>التفسير الجزيئي والآلية الإنزيمية</h2>
+        <span class="edu-tag">تنظيم التحلون</span>
+      </div>
+
+      <div class="mol-grid">
+        <div class="mol-card">
+          <h3>1. الغليكوجين مقابل الغلوكوز</h3>
+          <p>
+            يخزن الكبد الفائض من الغلوكوز على شكل <strong>غليكوجين</strong> (سكر معقد غير منحل في الماء)، لذلك لم ينجرف مع ماء الغسل الأول بينما خرج الغلوكوز الحر فقط.
+          </p>
+        </div>
+        <div class="mol-card">
+          <h3>2. نشاط الإنزيمات خلال 24 ساعة</h3>
+          <p>
+            في درجة حرارة 37°C، تعمل إنزيمات الخلايا الكبدية على <strong>إماهة الغليكوجين</strong> إلى غلوكوز حر ومنحل في الماء، فيظهر من جديد في الرشاحة (2).
+          </p>
+        </div>
+        <div class="mol-card">
+          <h3>3. الفارق الحاسم بين الكبد والعضلة</h3>
+          <p>
+            يمتلك الكبد إنزيمات تسمح بتحرير الغلوكوز الحر إلى الدم، بينما تحتفظ <strong>العضلة</strong> بمخزونها من الغليكوجين لاستهلاكها الطاقوي الخاص ولا تحرره في الوسط.
+          </p>
+        </div>
+      </div>
+
+      <div class="reaction-box">
+        <span class="rxn-pill">غليكوجين (غير منحل)</span>
+        <span>+ ماء &nbsp;—(إماهة إنزيمية / 37°C)—►</span>
+        <span class="rxn-pill">n غلوكوز (منحل + راسب أحمر مع فهلنغ)</span>
+      </div>
+    </section>
+
+    <!-- Self Assessment Quiz Section -->
+    <section class="edu-section" id="quizSection">
+      <div class="edu-section-head">
+        <h2>التقويم الذاتي للتجربة</h2>
+        <span class="edu-tag">اختبر مكتسباتك</span>
+      </div>
+
+      <div class="quiz-grid">
+        <div class="quiz-box">
+          <div class="quiz-q">1. لماذا نختبر ماء الغسل الأخير (الرشاحة 1) بمحلول فهلنغ في المرحلة الثانية؟</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 0, 1)">لتلوين الكبد بالأزرق</button>
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 1, 1)">للتأكد من خلو الكبد من الغلوكوز الحر قبل فترة الحفظ</button>
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 2, 1)">لتوقيف عمل الإنزيمات الكبدية</button>
+          </div>
+          <div class="quiz-msg"></div>
+        </div>
+
+        <div class="quiz-box">
+          <div class="quiz-q">2. ما دلالة ظهور الراسب الأحمر الآجوري في الأنبوب (2) الخاص بالكبد؟</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 0, 0)">تشكل غلوكوز جديد ناتج عن إماهة الغليكوجين</button>
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 1, 0)">دخول سكر من الهواء إلى البيشر</button>
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 2, 0)">عدم كفاية الغسل الأول</button>
+          </div>
+          <div class="quiz-msg"></div>
+        </div>
+
+        <div class="quiz-box">
+          <div class="quiz-q">3. عند تطبيق نفس التجربة على قطعة عضلة، ماذا نلاحظ في الأنبوب (2)؟</div>
+          <div class="quiz-opts">
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 0, 2)">يتشكل راسب أحمر آجوري أكبر</button>
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 1, 2)">يتحول المحلول إلى اللون الأسود</button>
+            <button class="quiz-opt" type="button" onclick="checkQuiz(this, 2, 2)">يبقى اللون أزرق لأن العضلة لا تحرر الغلوكوز للخارج</button>
+          </div>
+          <div class="quiz-msg"></div>
+        </div>
+      </div>
+
+      <div class="quiz-footer">
+        <span id="quizScoreText">النتيجة: 0 / 3</span>
+        <button class="hud-btn" type="button" onclick="resetQuiz()">↻ إعادة التقويم</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Main Virtual Lab Script -->
+  <script>
+    let currentStage = 1;
+    let currentTissue = "liver"; // 'liver' or 'muscle'
+    const completedStages = new Set();
+    let soundEnabled = true;
+    let particlesEnabled = true;
+    let isAnimating = false;
+    let audioCtx = null;
+
+    // Particle System
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+    const particles = [];
+    let streamActive = false;
+
+    function spawnParticle(x, y, color, vy = 2.6, radius = 3.2) {
+      if (!particlesEnabled || particles.length > 90) return;
+      particles.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: vy + Math.random() * 1.1,
+        color,
+        radius,
+        life: 1
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (particlesEnabled && streamActive) {
+        spawnParticle(300, 125, "#38bdf8", 3.2, 3);
+        if (currentStage === 4 && currentTissue === "liver") {
+          spawnParticle(300, 315, "#d97706", 2.7, 3.5); // glucose released in Filtrate 2
+        } else {
+          spawnParticle(300, 315, "#7dd3fc", 2.7, 2.8);
+        }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.015;
+        if (p.life <= 0 || p.y > 440) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateParticles);
+    }
+    requestAnimationFrame(animateParticles);
+
+    function toggleParticles() {
+      particlesEnabled = !particlesEnabled;
+      const btn = document.getElementById("toggleParticlesBtn");
+      btn.classList.toggle("active", particlesEnabled);
+      btn.textContent = particlesEnabled ? "✨ عرض الجزيئات: مفعل" : "✨ عرض الجزيئات: متوقف";
+    }
+
+    // Audio Synthesizer
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccess() {
+      playTone(523.25, 0.13);
+      setTimeout(() => playTone(659.25, 0.18), 110);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundLabel").textContent = soundEnabled ? "الصوت: مفعل" : "الصوت: مكتوم";
+      document.getElementById("soundBtn").classList.toggle("muted", !soundEnabled);
+      if (soundEnabled) playTone(560, 0.1);
+    }
+
+    function addMainLog(msg) {
+      const log = document.getElementById("mainLabLog");
+      const li = document.createElement("li");
+      li.textContent = msg;
+      log.prepend(li);
+    }
+
+    function setObs(title, text, cls = "") {
+      const box = document.getElementById("obsBox");
+      box.className = "obs-card" + (cls ? " " + cls : "");
+      document.getElementById("obsTitle").textContent = title;
+      document.getElementById("obsText").textContent = text;
+    }
+
+    function getStageMeta(stage) {
+      const tissueAr = currentTissue === "liver" ? "الكبد" : "العضلة";
+      const pieceAr = currentTissue === "liver" ? "قطعة الكبد" : "قطعة العضلة";
+      const map = {
+        1: {
+          hud: `المرحلة 1: غسل ${tissueAr} الطازج بالماء`,
+          inst: `<strong>المرحلة 1:</strong> نضع ${pieceAr} في القمع ونغسلها بالماء المقطر لطرد الدم والغلوكوز الحر.`,
+          btn: `▶ فتح حنفية الماء وغسل ${tissueAr}`,
+          clock: "00:00 سا"
+        },
+        2: {
+          hud: "المرحلة 2: التأكد من خلو الرشاحة (1) من السكر",
+          inst: "<strong>المرحلة 2:</strong> نأخذ عينة من الرشاحة (1) في الأنبوب (1)، ونضيف محلول فهلنغ مع التسخين.",
+          btn: "▶ اختبار الرشاحة (1) بفهلنغ + تسخين",
+          clock: "00:15 سا"
+        },
+        3: {
+          hud: `المرحلة 3: حفظ ${tissueAr} المغسول 24 ساعة`,
+          inst: `<strong>المرحلة 3:</strong> نغطي ${pieceAr} المغسولة ونحفظها في وسط دافئ (37°C) لمدة 24 ساعة.`,
+          btn: "▶ بدء الحفظ لمدة 24 ساعة",
+          clock: "00:15 سا"
+        },
+        4: {
+          hud: `المرحلة 4: إعادة غسل ${tissueAr} وجمع الرشاحة (2)`,
+          inst: `<strong>المرحلة 4:</strong> بعد 24 ساعة، نعيد غسل ${pieceAr} بماء مقطر نقي ونجمع الرشاحة (2).`,
+          btn: `▶ إعادة غسل ${tissueAr} وجمع الرشاحة (2)`,
+          clock: "24:00 سا"
+        },
+        5: {
+          hud: "المرحلة 5: الكشف عن الرشاحة (2) بمحلول فهلنغ",
+          inst: "<strong>المرحلة 5:</strong> نضيف محلول فهلنغ إلى الرشاحة (2) في الأنبوب (2) ونسخن لملاحظة النتيجة.",
+          btn: "▶ إضافة محلول فهلنغ + التسخين",
+          clock: "24:15 سا"
+        }
+      };
+      return map[stage];
+    }
+
+    function switchTissue(tissue) {
+      if (isAnimating) return;
+      currentTissue = tissue;
+      document.getElementById("tissueLiverBtn").classList.toggle("active", tissue === "liver");
+      document.getElementById("tissueMuscleBtn").classList.toggle("active", tissue === "muscle");
+
+      const shape = document.getElementById("tissueShape");
+      const label = document.getElementById("tissueLabel");
+      const veins = document.getElementById("veinPaths");
+      if (tissue === "liver") {
+        shape.setAttribute("fill", "url(#liverGrad)");
+        label.textContent = "قطعة كبد";
+        veins.setAttribute("opacity", "1");
+      } else {
+        shape.setAttribute("fill", "url(#muscleGrad)");
+        label.textContent = "قطعة عضلة";
+        veins.setAttribute("opacity", "0.2");
+      }
+      resetExperiment();
+    }
+
+    function resetTube(n) {
+      const x1 = n === 1 ? 632 : 744;
+      const x2 = n === 1 ? 674 : 786;
+      const liq = document.getElementById(`tube${n}Liquid`);
+      liq.setAttribute("d", `M ${x1} 390 L ${x2} 390 L ${x2} 390 A 21 21 0 0 1 ${x1} 390 Z`);
+      liq.setAttribute("opacity", "0");
+      liq.setAttribute("fill", "#bae6fd");
+      document.getElementById(`tube${n}Badge`).setAttribute("opacity", "0");
+      if (n === 2) document.getElementById("tube2Precipitate").setAttribute("opacity", "0");
+    }
+
+    function fillTube(n, color) {
+      const x1 = n === 1 ? 632 : 744;
+      const x2 = n === 1 ? 674 : 786;
+      const liq = document.getElementById(`tube${n}Liquid`);
+      liq.setAttribute("fill", color);
+      liq.setAttribute("opacity", "0.9");
+      liq.setAttribute("d", `M ${x1} 310 L ${x2} 310 L ${x2} 390 A 21 21 0 0 1 ${x1} 390 Z`);
+    }
+
+    function syncVisuals(stage) {
+      streamActive = false;
+      document.getElementById("valveHandle").style.transform = "rotate(0deg)";
+      document.getElementById("topWaterStream").setAttribute("opacity", "0");
+      document.getElementById("bottomFiltrateStream").setAttribute("opacity", "0");
+      document.getElementById("incubationCover").setAttribute("opacity", "0");
+      document.getElementById("dropperAnim").setAttribute("opacity", "0");
+      document.getElementById("bunsenBurner").setAttribute("opacity", "0");
+      document.getElementById("burnerFlame").setAttribute("opacity", "0");
+
+      const beakerLiq = document.getElementById("beakerLiquid");
+      const beakerLabel = document.getElementById("beakerLabel");
+
+      if (stage === 1) {
+        beakerLiq.setAttribute("y", "445"); beakerLiq.setAttribute("height", "0");
+        beakerLabel.textContent = "بيشر الرشاحة (1)";
+        resetTube(1); resetTube(2);
+      } else if (stage === 2) {
+        beakerLiq.setAttribute("y", "375"); beakerLiq.setAttribute("height", "70"); beakerLiq.setAttribute("fill", "#bae6fd");
+        beakerLabel.textContent = "بيشر الرشاحة (1)";
+        resetTube(1); resetTube(2);
+      } else if (stage === 3) {
+        beakerLiq.setAttribute("y", "375"); beakerLiq.setAttribute("height", "70"); beakerLiq.setAttribute("fill", "#bae6fd");
+        beakerLabel.textContent = "بيشر الرشاحة (1)";
+        fillTube(1, "#2563eb");
+        document.getElementById("tube1Badge").setAttribute("opacity", "1");
+        resetTube(2);
+      } else if (stage === 4) {
+        beakerLiq.setAttribute("y", "445"); beakerLiq.setAttribute("height", "0");
+        beakerLabel.textContent = "بيشر الرشاحة (2)";
+        fillTube(1, "#2563eb");
+        document.getElementById("tube1Badge").setAttribute("opacity", "1");
+        resetTube(2);
+      } else if (stage === 5) {
+        beakerLiq.setAttribute("y", "375"); beakerLiq.setAttribute("height", "70"); beakerLiq.setAttribute("fill", "#bae6fd");
+        beakerLabel.textContent = "بيشر الرشاحة (2)";
+        fillTube(1, "#2563eb");
+        document.getElementById("tube1Badge").setAttribute("opacity", "1");
+        resetTube(2);
+      }
+    }
+
+    function goToStage(stage) {
+      if (isAnimating) return;
+      currentStage = stage;
+      for (let i = 1; i <= 5; i++) {
+        const p = document.getElementById(`pill-${i}`);
+        p.classList.toggle("active", i === stage);
+        p.classList.toggle("completed", completedStages.has(i));
+      }
+      const meta = getStageMeta(stage);
+      document.getElementById("hudStageTitle").textContent = meta.hud;
+      document.getElementById("clockDisplay").textContent = meta.clock;
+      document.getElementById("stageInstruction").innerHTML = meta.inst;
+      const btn = document.getElementById("mainActionBtn");
+      btn.textContent = meta.btn;
+      btn.disabled = false;
+      document.getElementById("nextStageBtn").disabled = !completedStages.has(stage) || stage === 5;
+      setObs("بانتظار تنفيذ المرحلة", "اضغط على زر التنفيذ لبدء هذه المرحلة ومتابعة النتائج.");
+      syncVisuals(stage);
+      playTone(460, 0.08);
+    }
+
+    function finishStage(stage) {
+      isAnimating = false;
+      completedStages.add(stage);
+      document.getElementById(`pill-${stage}`).classList.add("completed");
+      document.getElementById("nextStageBtn").disabled = stage === 5;
+      playSuccess();
+    }
+
+    function executeCurrentStage() {
+      if (isAnimating) return;
+      isAnimating = true;
+      document.getElementById("mainActionBtn").disabled = true;
+
+      if (currentStage === 1) {
+        streamActive = true;
+        playTone(340, 0.2, "triangle");
+        document.getElementById("valveHandle").style.transform = "rotate(90deg)";
+        document.getElementById("topWaterStream").setAttribute("opacity", "1");
+        document.getElementById("bottomFiltrateStream").setAttribute("opacity", "1");
+        const bl = document.getElementById("beakerLiquid");
+        bl.setAttribute("fill", "#fca5a5"); bl.setAttribute("y", "410"); bl.setAttribute("height", "35");
+
+        setTimeout(() => {
+          bl.setAttribute("fill", "#bae6fd"); bl.setAttribute("y", "375"); bl.setAttribute("height", "70");
+          document.getElementById("clockDisplay").textContent = "00:15 سا";
+        }, 900);
+
+        setTimeout(() => {
+          streamActive = false;
+          document.getElementById("valveHandle").style.transform = "rotate(0deg)";
+          document.getElementById("topWaterStream").setAttribute("opacity", "0");
+          document.getElementById("bottomFiltrateStream").setAttribute("opacity", "0");
+          setObs("ملاحظة المرحلة 1", "أصبح ماء الغسل صافياً وتم جمع الرشاحة (1) في البيشر.", "info");
+          addMainLog(`المرحلة 1 (${currentTissue === "liver" ? "كبد" : "عضلة"}): غسل النسيج بالماء وجمع الرشاحة (1).`);
+          finishStage(1);
+        }, 1850);
+      }
+      else if (currentStage === 2) {
+        fillTube(1, "#bae6fd");
+        setTimeout(() => {
+          document.getElementById("dropperLine").setAttribute("x1", "653");
+          document.getElementById("dropperLine").setAttribute("x2", "653");
+          document.getElementById("dropperAnim").setAttribute("opacity", "1");
+          fillTube(1, "#2563eb");
+        }, 550);
+        setTimeout(() => {
+          document.getElementById("dropperAnim").setAttribute("opacity", "0");
+          const burner = document.getElementById("bunsenBurner");
+          burner.setAttribute("transform", "translate(653, 452)");
+          burner.setAttribute("opacity", "1");
+          document.getElementById("burnerFlame").setAttribute("opacity", "1");
+        }, 1200);
+        setTimeout(() => {
+          document.getElementById("burnerFlame").setAttribute("opacity", "0");
+          document.getElementById("bunsenBurner").setAttribute("opacity", "0");
+          document.getElementById("tube1Badge").setAttribute("opacity", "1");
+          setObs("نتيجة سلبية (لون أزرق)", "بقي محلول فهلنغ أزرق اللون بعد التسخين؛ مما يؤكد خلو الرشاحة (1) من الغلوكوز.", "negative");
+          addMainLog("المرحلة 2: اختبار الرشاحة (1) بفهلنغ + تسخين -> أزرق (خلو السائل من السكر).");
+          finishStage(2);
+        }, 2500);
+      }
+      else if (currentStage === 3) {
+        document.getElementById("incubationCover").setAttribute("opacity", "1");
+        let h = 0;
+        const timer = setInterval(() => {
+          h += 2;
+          document.getElementById("clockDisplay").textContent = (h < 10 ? `0${h}` : h) + ":00 سا";
+          playTone(480 + h * 10, 0.05, "sine", 0.03);
+          if (h >= 24) {
+            clearInterval(timer);
+            setObs("ملاحظة المرحلة 3", "مضت 24 ساعة على حفظ النسيج المغسول في حرارة 37°C.", "info");
+            addMainLog("المرحلة 3: حفظ النسيج المغسول 24 ساعة في 37°C.");
+            finishStage(3);
+          }
+        }, 130);
+      }
+      else if (currentStage === 4) {
+        streamActive = true;
+        playTone(340, 0.2, "triangle");
+        document.getElementById("incubationCover").setAttribute("opacity", "0");
+        document.getElementById("valveHandle").style.transform = "rotate(90deg)";
+        document.getElementById("topWaterStream").setAttribute("opacity", "1");
+        document.getElementById("bottomFiltrateStream").setAttribute("opacity", "1");
+        const bl = document.getElementById("beakerLiquid");
+        bl.setAttribute("fill", "#bae6fd"); bl.setAttribute("y", "375"); bl.setAttribute("height", "70");
+
+        setTimeout(() => {
+          streamActive = false;
+          document.getElementById("valveHandle").style.transform = "rotate(0deg)";
+          document.getElementById("topWaterStream").setAttribute("opacity", "0");
+          document.getElementById("bottomFiltrateStream").setAttribute("opacity", "0");
+          document.getElementById("clockDisplay").textContent = "24:15 سا";
+          setObs("ملاحظة المرحلة 4", "تم جمع الرشاحة (2) بعد إعادة غسل النسيج.", "info");
+          addMainLog("المرحلة 4: إعادة غسل النسيج وجمع الرشاحة (2).");
+          finishStage(4);
+        }, 1700);
+      }
+      else if (currentStage === 5) {
+        fillTube(2, "#bae6fd");
+        setTimeout(() => {
+          document.getElementById("dropperLine").setAttribute("x1", "765");
+          document.getElementById("dropperLine").setAttribute("x2", "765");
+          document.getElementById("dropperAnim").setAttribute("opacity", "1");
+          fillTube(2, "#2563eb");
+        }, 550);
+        setTimeout(() => {
+          document.getElementById("dropperAnim").setAttribute("opacity", "0");
+          const burner = document.getElementById("bunsenBurner");
+          burner.setAttribute("transform", "translate(765, 452)");
+          burner.setAttribute("opacity", "1");
+          document.getElementById("burnerFlame").setAttribute("opacity", "1");
+        }, 1200);
+
+        if (currentTissue === "liver") {
+          setTimeout(() => document.getElementById("tube2Liquid").setAttribute("fill", "#0d9488"), 1750);
+          setTimeout(() => {
+            document.getElementById("tube2Liquid").setAttribute("fill", "#ea580c");
+            document.getElementById("tube2Precipitate").setAttribute("opacity", "0.95");
+          }, 2300);
+          setTimeout(() => {
+            document.getElementById("burnerFlame").setAttribute("opacity", "0");
+            document.getElementById("bunsenBurner").setAttribute("opacity", "0");
+            document.getElementById("tube2BadgeRect").setAttribute("fill", "#b91c1c");
+            document.getElementById("tube2BadgeText").textContent = "راسب أحمر آجوري (+)";
+            document.getElementById("tube2Badge").setAttribute("opacity", "1");
+            setObs(
+              "نتيجة إيجابية: راسب أحمر آجوري (+)",
+              "ظهر الغلوكوز في الرشاحة (2) الخاصة بالكبد نتيجة إماهة الغليكوجين المخزن إلى غلوكوز حر خلال الـ 24 ساعة.",
+              "positive"
+            );
+            addMainLog("المرحلة 5 (كبد): ظهور راسب أحمر آجوري -> الكبد حرر الغلوكوز.");
+            finishStage(5);
+          }, 2950);
+        } else {
+          setTimeout(() => {
+            document.getElementById("burnerFlame").setAttribute("opacity", "0");
+            document.getElementById("bunsenBurner").setAttribute("opacity", "0");
+            document.getElementById("tube2BadgeRect").setAttribute("fill", "#1d4ed8");
+            document.getElementById("tube2BadgeText").textContent = "أزرق: لا يتحرر غلوكوز (-)";
+            document.getElementById("tube2Badge").setAttribute("opacity", "1");
+            setObs(
+              "نتيجة سلبية في العضلة (لون أزرق)",
+              "بقي محلول فهلنغ أزرق؛ لأن العضلة تستعمل غليكوجينها لنفسها ولا تحرر الغلوكوز إلى الوسط الخارجي.",
+              "negative"
+            );
+            addMainLog("المرحلة 5 (عضلة): بقي المحلول أزرق -> العضلة لا تحرر الغلوكوز.");
+            finishStage(5);
+          }, 2500);
+        }
+      }
+    }
+
+    function nextStage() {
+      if (currentStage < 5) goToStage(currentStage + 1);
+    }
+
+    function resetExperiment() {
+      if (isAnimating) return;
+      completedStages.clear();
+      document.getElementById("mainLabLog").innerHTML =
+        `<li>تم تحضير المنصة (${currentTissue === "liver" ? "الكبد" : "العضلة"}).</li>`;
+      goToStage(1);
+    }
+
+    // Quiz Logic
+    const quizMap = new Map();
+    function checkQuiz(btn, chosen, correct) {
+      const box = btn.closest(".quiz-box");
+      const idx = Array.from(document.querySelectorAll(".quiz-box")).indexOf(box);
+      if (quizMap.has(idx)) return;
+
+      const opts = box.querySelectorAll(".quiz-opt");
+      const msg = box.querySelector(".quiz-msg");
+      opts.forEach((o, i) => {
+        o.disabled = true;
+        if (i === correct) o.classList.add("correct");
+      });
+
+      const ok = chosen === correct;
+      if (!ok) {
+        btn.classList.add("wrong");
+        msg.textContent = "إجابة غير صحيحة، لاحظ الإجابة الصحيحة باللون الأخضر.";
+        msg.style.color = "#b91c1c";
+        playTone(210, 0.16, "sawtooth", 0.04);
+      } else {
+        msg.textContent = "أحسنت! إجابة صحيحة.";
+        msg.style.color = "#15803d";
+        playSuccess();
+      }
+      msg.style.display = "block";
+      quizMap.set(idx, ok);
+
+      let score = 0;
+      quizMap.forEach(v => { if (v) score++; });
+      document.getElementById("quizScoreText").textContent = `النتيجة: ${score} / 3`;
+    }
+
+    function resetQuiz() {
+      quizMap.clear();
+      document.querySelectorAll(".quiz-box").forEach(box => {
+        box.querySelectorAll(".quiz-opt").forEach(o => {
+          o.disabled = false;
+          o.classList.remove("correct", "wrong");
+        });
+        const msg = box.querySelector(".quiz-msg");
+        msg.style.display = "none";
+        msg.textContent = "";
+      });
+      document.getElementById("quizScoreText").textContent = "النتيجة: 0 / 3";
+    }
+
+    goToStage(1);
+  </script>
+
+  <!-- Virtual Lab Analysis Module Script -->
+  <script>
+  (function(){
+    const root=document.getElementById('vl-analysis');
+    if(!root)return;
+
+    const info=root.querySelector('#vl-tissue-info');
+    const status=root.querySelector('#vl-status');
+    const progress=root.querySelector('#vl-progress');
+    const start=root.querySelector('#vl-start');
+    const reset=root.querySelector('#vl-reset');
+    const compare=root.querySelector('#vl-compare');
+    const log=root.querySelector('#vl-log');
+    const feedback=root.querySelector('#vl-feedback');
+    const conclusion=root.querySelector('#vl-conclusion');
+
+    const liverBar=root.querySelector('#vl-bar-liver');
+    const muscleBar=root.querySelector('#vl-bar-muscle');
+    const liverRead=root.querySelector('#vl-read-liver');
+    const muscleRead=root.querySelector('#vl-read-muscle');
+
+    let tissue='liver';
+    let step=0;
+    let running=false;
+    let stepTimer=null;
+
+    const liverStages=[
+      "تم اختيار الكبد. تمت تهيئة المشهد الافتراضي.",
+      "توضيح مفهوم الكبد المغسول في المحاكاة.",
+      "عرض النتيجة التعليمية الافتراضية: ظهور مؤشر الغلوكوز في الوسط.",
+      "تحليل النتيجة وربطها بمخزون الغليكوجين.",
+      "اكتملت المحاكاة. يمكنك الانتقال إلى الاستنتاج."
+    ];
+
+    const muscleStages=[
+      "تم اختيار العضلة. تمت تهيئة المشهد الافتراضي.",
+      "توضيح مفهوم العضلة ضمن المقارنة التعليمية.",
+      "عرض النتيجة التعليمية الافتراضية للمقارنة.",
+      "تحليل دور الغليكوجين العضلي في تلبية حاجات العضلة.",
+      "اكتملت المحاكاة. يمكنك الانتقال إلى الاستنتاج."
+    ];
+
+    function addLog(message){
+      if(log.children.length===1 && log.textContent.includes('لم تبدأ المحاكاة بعد')){
+        log.innerHTML='';
+      }
+      const li=document.createElement('li');
+      li.textContent=message;
+      log.prepend(li);
+    }
+
+    function selectTissue(name){
+      if(running)return;
+      tissue=name;
+
+      root.querySelectorAll('[data-tissue]').forEach(btn=>{
+        btn.classList.toggle('active',btn.dataset.tissue===name);
+      });
+
+      info.textContent=name==='liver'
+        ? 'الكبد: نسيج يساهم في تنظيم تركيز الغلوكوز في الدم.'
+        : 'العضلة: تستعمل مخزون الغليكوجين لتلبية حاجاتها الطاقوية.';
+
+      resetSimulation();
+    }
+
+    function updateChart(){
+      if(tissue==='liver'){
+        liverBar.style.height='82%';
+        muscleBar.style.height='0%';
+        liverRead.textContent='ظهور الغلوكوز';
+        muscleRead.textContent='—';
+      }else{
+        liverBar.style.height='0%';
+        muscleBar.style.height='12%';
+        liverRead.textContent='—';
+        muscleRead.textContent='مقارنة تعليمية';
+      }
+    }
+
+    function nextStep(){
+      if(step>=5){
+        running=false;
+        start.disabled=false;
+        start.textContent='↻ إعادة المحاكاة';
+        return;
+      }
+
+      step++;
+      progress.style.width=(step/5*100)+'%';
+
+      const stages=tissue==='liver'?liverStages:muscleStages;
+      status.textContent=stages[step-1];
+      addLog(stages[step-1]);
+
+      if(step===3) updateChart();
+      if(step===5) conclusion.classList.add('show');
+
+      if(step<5){
+        stepTimer=setTimeout(nextStep,1200);
+      }else{
+        running=false;
+        start.disabled=false;
+        start.textContent='↻ إعادة المحاكاة';
+      }
+    }
+
+    function resetSimulation(){
+      clearTimeout(stepTimer);
+      step=0;
+      running=false;
+      progress.style.width='0%';
+      start.disabled=false;
+      start.textContent='▶ بدء التحليل الافتراضي';
+
+      status.textContent='جاهز. اختر النسيج ثم ابدأ المحاكاة.';
+      liverBar.style.height='0%';
+      muscleBar.style.height='0%';
+      liverRead.textContent='—';
+      muscleRead.textContent='—';
+
+      log.innerHTML='<li>لم تبدأ المحاكاة بعد.</li>';
+      feedback.textContent='';
+      conclusion.classList.remove('show');
+
+      root.querySelectorAll('.vl-answer').forEach(btn=>{
+        btn.classList.remove('correct','wrong');
+        btn.disabled=false;
+      });
+    }
+
+    root.querySelectorAll('[data-tissue]').forEach(btn=>{
+      btn.addEventListener('click',()=>selectTissue(btn.dataset.tissue));
+    });
+
+    start.addEventListener('click',()=>{
+      if(running)return;
+      if(step>=5)resetSimulation();
+      running=true;
+      start.disabled=true;
+      start.textContent='⏳ المحاكاة جارية';
+      nextStep();
+    });
+
+    reset.addEventListener('click',resetSimulation);
+
+    compare.addEventListener('click',()=>{
+      if(running)return;
+      tissue='liver';
+      root.querySelectorAll('[data-tissue]').forEach(btn=>{
+        btn.classList.toggle('active',btn.dataset.tissue==='liver');
+      });
+      liverBar.style.height='82%';
+      muscleBar.style.height='12%';
+      liverRead.textContent='ظهور الغلوكوز';
+      muscleRead.textContent='مقارنة تعليمية';
+
+      status.textContent=
+        'مقارنة تعليمية: يحرر الكبد الغلوكوز إلى الوسط، '+
+        'بينما تستعمل العضلة مخزونها من الغليكوجين أساسًا '+
+        'لتلبية حاجاتها الطاقوية.';
+
+      addLog('عرض مقارنة تعليمية بين دور الكبد والعضلة.');
+      conclusion.classList.add('show');
+    });
+
+    root.querySelectorAll('.vl-answer').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(btn.disabled)return;
+
+        root.querySelectorAll('.vl-answer').forEach(b=>b.disabled=true);
+        const correct=btn.dataset.answer==='correct';
+        btn.classList.add(correct?'correct':'wrong');
+
+        feedback.textContent=correct
+          ? 'إجابة صحيحة! اربط ظهور الغلوكوز بمخزون الغليكوجين الكبدي.'
+          : 'ليست الإجابة الصحيحة. راجع دور الغليكوجين الكبدي ثم حاول تحليل النتيجة من جديد.';
+
+        if(correct){
+          conclusion.classList.add('show');
+          addLog('نجح الطالب في الاستنتاج العلمي.');
+        }else{
+          root.querySelectorAll('.vl-answer').forEach(b=>b.disabled=false);
+        }
+      });
+    });
+  })();
+  </script>
+
+  <!-- PWA: install support and standalone mobile polish -->
+  <style>
+    @media (display-mode: standalone) {
+      body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+      .lab-topbar { top: env(safe-area-inset-top); }
+    }
+    #pwaInstallButton {
+      position: fixed; z-index: 9999; bottom: calc(16px + env(safe-area-inset-bottom));
+      left: 16px; border: 0; border-radius: 999px; padding: 12px 18px;
+      background: #0b4f7c; color: white; font: 700 14px 'Cairo', Tahoma, sans-serif;
+      box-shadow: 0 8px 24px rgba(11,79,124,.28); display: none;
+    }
+    #pwaInstallButton:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+  </style>
+  <button id="pwaInstallButton" type="button">＋ تثبيت المختبر</button>
+  <script>
+    (() => {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./service-worker.js').catch(err => {
+            console.warn('تعذر تسجيل Service Worker:', err);
+          });
+        });
+      }
+
+      let installPrompt = null;
+      const installButton = document.getElementById('pwaInstallButton');
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.style.display = 'block';
+      });
+
+      installButton.addEventListener('click', async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.style.display = 'none';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installButton.style.display = 'none';
+        installPrompt = null;
+      });
+    })();
+  </script>
+
+</body>
+</html>
